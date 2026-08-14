@@ -1,6 +1,7 @@
 /* ==========================================================================
-   EDUCHRONIX LMS &mdash; FIREBASE CONFIGURATION & AUTHENTICATION MODULE
+   EDUCHRONIX LMS — FIREBASE CONFIGURATION & REAL AUTHENTICATION MODULE
    Connected to Firebase Project: login-e127c
+   ALL AUTH IS REAL FIREBASE — NO FAKE FALLBACKS
    ========================================================================== */
 
 // 1. LIVE FIREBASE CONFIGURATION
@@ -13,12 +14,7 @@ const firebaseConfig = {
   appId: "1:732206690103:web:ddc9ef9e7f2f022048f4b2"
 };
 
-// Check if Firebase is ready
-function isFirebaseConfigured() {
-  return true;
-}
-
-// Initialize Firebase App
+// Initialize Firebase
 let firebaseAuth = null;
 let firestoreDb = null;
 
@@ -27,45 +23,48 @@ if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
-    if (firebase.auth) {
-      firebaseAuth = firebase.auth();
-      // Ensure permanent persistence
-      firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-      // Persistent state sync
-      firebaseAuth.onAuthStateChanged((fUser) => {
-        if (fUser) {
-          const stored = getStoredUser();
-          const userPayload = {
-            uid: fUser.uid,
-            name: (stored && stored.name) || fUser.displayName || 'Topu Cadet',
-            username: (stored && stored.username) || (fUser.displayName ? fUser.displayName.toLowerCase().replace(/\s+/g, '_') : 'cadet_topu'),
-            school: (stored && stored.school) || 'Cadet Academy',
-            batch: 'Method Cadet',
-            email: fUser.email,
-            photoURL: fUser.photoURL || '',
-            isLoggedIn: true
-          };
-          setStoredUser(userPayload);
+    firebaseAuth = firebase.auth();
+    firestoreDb = firebase.firestore();
+
+    // Set persistence to LOCAL (survives browser close)
+    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+    // Auto-sync session when Firebase detects auth state
+    firebaseAuth.onAuthStateChanged(async (fUser) => {
+      if (fUser) {
+        // User is signed in — sync localStorage from Firestore
+        try {
+          const doc = await firestoreDb.collection('cadets').doc(fUser.uid).get();
+          if (doc.exists) {
+            const data = doc.data();
+            const userPayload = {
+              uid: fUser.uid,
+              name: data.name || fUser.displayName || '',
+              username: data.username || '',
+              school: data.school || '',
+              email: fUser.email || '',
+              photoURL: fUser.photoURL || data.photoURL || '',
+              provider: data.provider || 'email',
+              isLoggedIn: true,
+              profileComplete: !!(data.name && data.username)
+            };
+            setStoredUser(userPayload);
+          }
+        } catch (e) {
+          console.warn('Firestore sync notice:', e.message);
         }
-      });
-    }
-    if (firebase.firestore) {
-      firestoreDb = firebase.firestore();
-    }
+      }
+    });
   } catch (e) {
     console.warn("Firebase initialization notice:", e);
   }
 }
 
-// User Profile Storage Helpers
+// ── Local Storage Helpers ──
 function getStoredUser() {
   const data = localStorage.getItem('educhronix_user');
   if (!data) return null;
-  try {
-    return JSON.parse(data);
-  } catch (e) {
-    return null;
-  }
+  try { return JSON.parse(data); } catch (e) { return null; }
 }
 
 function setStoredUser(userData) {
@@ -76,233 +75,232 @@ function removeStoredUser() {
   localStorage.removeItem('educhronix_user');
 }
 
-// 2. CADET SIGN UP FUNCTION
+// ── Save / Update Cadet Profile in Firestore ──
+async function saveCadetProfile(uid, profileData) {
+  if (!firestoreDb) return;
+  try {
+    await firestoreDb.collection('cadets').doc(uid).set(profileData, { merge: true });
+  } catch (e) {
+    console.warn('Firestore save notice:', e.message);
+  }
+}
+
+// ── 2. REAL EMAIL/PASSWORD SIGN UP ──
 async function registerCadet({ name, username, school, email, password }) {
-  const cleanUsername = (username || name || 'cadet').toLowerCase().replace(/\s+/g, '_');
-  const userEmail = email || `${cleanUsername}@educhronix.edu`;
-  const userPass = password || '123456';
+  if (!firebaseAuth) return { success: false, error: 'Firebase not loaded. Please refresh.' };
 
-  const userPayload = {
-    uid: 'cadet_' + Date.now(),
-    name: name || 'Cadet Student',
-    username: cleanUsername,
-    school: school || 'Cadet Academy',
-    batch: 'Method Cadet',
-    email: userEmail,
-    isLoggedIn: true,
-    createdAt: new Date().toISOString()
-  };
+  const cleanEmail = (email || `${username}@educhronix.edu`).trim().toLowerCase();
+  const cleanPass = password || '';
 
-  // Attempt Firebase Auth
-  if (firebaseAuth) {
-    try {
-      const userCredential = await firebaseAuth.createUserWithEmailAndPassword(userEmail, userPass);
-      userPayload.uid = userCredential.user.uid;
+  if (cleanPass.length < 6) return { success: false, error: 'Password must be at least 6 characters.' };
 
-      if (firestoreDb) {
-        await firestoreDb.collection('cadets').doc(userPayload.uid).set({
-          name: userPayload.name,
-          username: userPayload.username,
-          school: userPayload.school,
-          email: userPayload.email,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
-    } catch (error) {
-      console.warn("Firebase Auth notice:", error.message);
-      // If user already exists in Firebase, attempt sign-in
-      if (error.code === 'auth/email-already-in-use') {
-        try {
-          const signinRes = await firebaseAuth.signInWithEmailAndPassword(userEmail, userPass);
-          userPayload.uid = signinRes.user.uid;
-        } catch (err) {}
-      }
-    }
+  try {
+    const cred = await firebaseAuth.createUserWithEmailAndPassword(cleanEmail, cleanPass);
+    const uid = cred.user.uid;
+
+    const profileData = {
+      name: name || '',
+      username: (username || '').toLowerCase().replace(/\s+/g, '_'),
+      school: school || '',
+      email: cleanEmail,
+      provider: 'email',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await saveCadetProfile(uid, profileData);
+
+    const userPayload = {
+      uid, ...profileData,
+      isLoggedIn: true,
+      profileComplete: true
+    };
+    setStoredUser(userPayload);
+
+    return { success: true, user: userPayload };
+  } catch (error) {
+    let msg = error.message;
+    if (error.code === 'auth/email-already-in-use') msg = 'This email/username is already registered. Please sign in instead.';
+    if (error.code === 'auth/weak-password') msg = 'Password must be at least 6 characters.';
+    if (error.code === 'auth/invalid-email') msg = 'Invalid email address.';
+    return { success: false, error: msg };
   }
-
-  // Save session locally
-  setStoredUser(userPayload);
-  return { success: true, user: userPayload };
 }
 
-// 3. CADET LOGIN FUNCTION
+// ── 3. REAL EMAIL/PASSWORD SIGN IN ──
 async function loginCadet({ identifier, password }) {
-  const cleanId = (identifier || 'cadet').toLowerCase().trim();
-  const userEmail = cleanId.includes('@') ? cleanId : `${cleanId.replace(/\s+/g, '_')}@educhronix.edu`;
-  const userPass = password || '123456';
+  if (!firebaseAuth) return { success: false, error: 'Firebase not loaded. Please refresh.' };
 
-  const userPayload = {
-    uid: 'cadet_' + Date.now(),
-    name: identifier.replace(/@.*$/, ''),
-    username: cleanId.replace(/@.*$/, '').replace(/\s+/g, '_'),
-    school: 'Cadet Academy',
-    batch: 'Method Cadet',
-    email: userEmail,
-    isLoggedIn: true,
-    loginTime: new Date().toISOString()
-  };
+  const cleanId = (identifier || '').trim().toLowerCase();
+  const cleanEmail = cleanId.includes('@') ? cleanId : `${cleanId.replace(/\s+/g, '_')}@educhronix.edu`;
+  const cleanPass = password || '';
 
-  if (firebaseAuth) {
+  try {
+    const cred = await firebaseAuth.signInWithEmailAndPassword(cleanEmail, cleanPass);
+    const uid = cred.user.uid;
+
+    // Load profile from Firestore
+    let profileData = {};
     try {
-      const userCredential = await firebaseAuth.signInWithEmailAndPassword(userEmail, userPass);
-      userPayload.uid = userCredential.user.uid;
+      const doc = await firestoreDb.collection('cadets').doc(uid).get();
+      if (doc.exists) profileData = doc.data();
+    } catch (e) {}
 
-      if (firestoreDb) {
-        const doc = await firestoreDb.collection('cadets').doc(userPayload.uid).get();
-        if (doc.exists) {
-          const docData = doc.data();
-          if (docData.name) userPayload.name = docData.name;
-          if (docData.username) userPayload.username = docData.username;
-          if (docData.school) userPayload.school = docData.school;
-        }
-      }
-    } catch (error) {
-      console.warn("Firebase Login notice:", error.message);
-      // Auto register if not found
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        try {
-          const createRes = await firebaseAuth.createUserWithEmailAndPassword(userEmail, userPass);
-          userPayload.uid = createRes.user.uid;
-        } catch (e) {}
-      }
-    }
+    const userPayload = {
+      uid,
+      name: profileData.name || identifier,
+      username: profileData.username || cleanId,
+      school: profileData.school || '',
+      email: cred.user.email,
+      provider: 'email',
+      isLoggedIn: true,
+      profileComplete: !!(profileData.name && profileData.username)
+    };
+    setStoredUser(userPayload);
+
+    return { success: true, user: userPayload };
+  } catch (error) {
+    let msg = error.message;
+    if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') msg = 'Account not found. Please create a new account.';
+    if (error.code === 'auth/wrong-password') msg = 'Incorrect password. Try again.';
+    if (error.code === 'auth/too-many-requests') msg = 'Too many attempts. Please try again later.';
+    return { success: false, error: msg };
   }
-
-  setStoredUser(userPayload);
-  return { success: true, user: userPayload };
 }
 
-// 4. SOCIAL AUTHENTICATION (GOOGLE)
+// ── 4. REAL GOOGLE SIGN-IN ──
 async function signInWithGoogle() {
-  if (firebaseAuth && firebase.auth.GoogleAuthProvider) {
+  if (!firebaseAuth) return { success: false, error: 'Firebase not loaded.' };
+
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await firebaseAuth.signInWithPopup(provider);
+    const user = result.user;
+    const isNewUser = result.additionalUserInfo && result.additionalUserInfo.isNewUser;
+
+    // Check if profile exists in Firestore
+    let existingProfile = null;
     try {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      const result = await firebaseAuth.signInWithPopup(provider);
-      const user = result.user;
+      const doc = await firestoreDb.collection('cadets').doc(user.uid).get();
+      if (doc.exists) existingProfile = doc.data();
+    } catch (e) {}
 
-      const userPayload = {
-        uid: user.uid,
-        name: user.displayName || 'Google Cadet',
-        username: (user.displayName || 'cadet').toLowerCase().replace(/\s+/g, '_'),
-        school: 'Cadet Academy',
-        batch: 'Method Cadet',
-        email: user.email,
-        photoURL: user.photoURL,
-        isLoggedIn: true,
-        provider: 'google'
-      };
+    const userPayload = {
+      uid: user.uid,
+      name: (existingProfile && existingProfile.name) || user.displayName || '',
+      username: (existingProfile && existingProfile.username) || '',
+      school: (existingProfile && existingProfile.school) || '',
+      email: user.email,
+      photoURL: user.photoURL || '',
+      provider: 'google',
+      isLoggedIn: true,
+      profileComplete: !!(existingProfile && existingProfile.name && existingProfile.username),
+      isNewSocialUser: isNewUser || !(existingProfile && existingProfile.username)
+    };
 
-      if (firestoreDb) {
-        await firestoreDb.collection('cadets').doc(user.uid).set({
-          name: userPayload.name,
-          username: userPayload.username,
-          school: userPayload.school,
-          email: userPayload.email,
-          photoURL: userPayload.photoURL || '',
-          lastLogin: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      }
+    setStoredUser(userPayload);
 
-      setStoredUser(userPayload);
-      return { success: true, user: userPayload };
-    } catch (error) {
-      console.warn("Google Sign-In Error:", error.message);
-      if (error.code === 'auth/popup-closed-by-user') {
-        return { success: false, error: 'Popup closed' };
-      }
+    // If existing user with complete profile, save last login
+    if (existingProfile && existingProfile.username) {
+      await saveCadetProfile(user.uid, { lastLogin: firebase.firestore.FieldValue.serverTimestamp() });
     }
+
+    return { success: true, user: userPayload };
+  } catch (error) {
+    if (error.code === 'auth/popup-closed-by-user') return { success: false, error: 'Sign-in popup was closed.' };
+    if (error.code === 'auth/cancelled-popup-request') return { success: false, error: 'Popup cancelled.' };
+    return { success: false, error: error.message };
   }
-
-  // Fallback
-  const userPayload = {
-    uid: 'google_' + Date.now(),
-    name: 'Zaman Topu',
-    username: 'cadet_topu',
-    school: 'Cadet Academy',
-    batch: 'Method Cadet',
-    email: 'topu@gmail.com',
-    isLoggedIn: true,
-    provider: 'google'
-  };
-
-  setStoredUser(userPayload);
-  return { success: true, user: userPayload };
 }
 
-// 5. SOCIAL AUTHENTICATION (FACEBOOK)
+// ── 5. REAL FACEBOOK SIGN-IN ──
 async function signInWithFacebook() {
-  if (firebaseAuth && firebase.auth.FacebookAuthProvider) {
+  if (!firebaseAuth) return { success: false, error: 'Firebase not loaded.' };
+
+  try {
+    const provider = new firebase.auth.FacebookAuthProvider();
+    const result = await firebaseAuth.signInWithPopup(provider);
+    const user = result.user;
+    const isNewUser = result.additionalUserInfo && result.additionalUserInfo.isNewUser;
+
+    let existingProfile = null;
     try {
-      const provider = new firebase.auth.FacebookAuthProvider();
-      const result = await firebaseAuth.signInWithPopup(provider);
-      const user = result.user;
+      const doc = await firestoreDb.collection('cadets').doc(user.uid).get();
+      if (doc.exists) existingProfile = doc.data();
+    } catch (e) {}
 
-      const userPayload = {
-        uid: user.uid,
-        name: user.displayName || 'Facebook Cadet',
-        username: (user.displayName || 'cadet').toLowerCase().replace(/\s+/g, '_'),
-        school: 'Cadet Academy',
-        batch: 'Method Cadet',
-        email: user.email,
-        photoURL: user.photoURL,
-        isLoggedIn: true,
-        provider: 'facebook'
-      };
+    const userPayload = {
+      uid: user.uid,
+      name: (existingProfile && existingProfile.name) || user.displayName || '',
+      username: (existingProfile && existingProfile.username) || '',
+      school: (existingProfile && existingProfile.school) || '',
+      email: user.email || '',
+      photoURL: user.photoURL || '',
+      provider: 'facebook',
+      isLoggedIn: true,
+      profileComplete: !!(existingProfile && existingProfile.name && existingProfile.username),
+      isNewSocialUser: isNewUser || !(existingProfile && existingProfile.username)
+    };
 
-      if (firestoreDb) {
-        await firestoreDb.collection('cadets').doc(user.uid).set({
-          name: userPayload.name,
-          username: userPayload.username,
-          school: userPayload.school,
-          email: userPayload.email,
-          lastLogin: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      }
+    setStoredUser(userPayload);
 
-      setStoredUser(userPayload);
-      return { success: true, user: userPayload };
-    } catch (error) {
-      console.warn("Facebook Sign-In Error:", error.message);
-      if (error.code === 'auth/popup-closed-by-user') {
-        return { success: false, error: 'Popup closed' };
-      }
+    if (existingProfile && existingProfile.username) {
+      await saveCadetProfile(user.uid, { lastLogin: firebase.firestore.FieldValue.serverTimestamp() });
     }
+
+    return { success: true, user: userPayload };
+  } catch (error) {
+    if (error.code === 'auth/popup-closed-by-user') return { success: false, error: 'Sign-in popup was closed.' };
+    return { success: false, error: error.message };
   }
-
-  // Fallback
-  const userPayload = {
-    uid: 'fb_' + Date.now(),
-    name: 'Zaman Topu',
-    username: 'cadet_topu',
-    school: 'Cadet Academy',
-    batch: 'Method Cadet',
-    email: 'topu@facebook.com',
-    isLoggedIn: true,
-    provider: 'facebook'
-  };
-
-  setStoredUser(userPayload);
-  return { success: true, user: userPayload };
 }
 
-// 6. CADET LOGOUT FUNCTION
+// ── 6. COMPLETE SOCIAL PROFILE (Step 2 after Google/FB) ──
+async function completeSocialProfile({ name, username, school }) {
+  const stored = getStoredUser();
+  if (!stored || !stored.uid) return { success: false, error: 'No active session.' };
+
+  const profileData = {
+    name: name || stored.name || '',
+    username: (username || '').toLowerCase().replace(/\s+/g, '_'),
+    school: school || '',
+    email: stored.email || '',
+    photoURL: stored.photoURL || '',
+    provider: stored.provider || 'google',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  await saveCadetProfile(stored.uid, profileData);
+
+  const updatedUser = {
+    ...stored,
+    ...profileData,
+    isLoggedIn: true,
+    profileComplete: true,
+    isNewSocialUser: false
+  };
+  setStoredUser(updatedUser);
+
+  return { success: true, user: updatedUser };
+}
+
+// ── 7. LOGOUT ──
 function logoutCadet() {
   if (firebaseAuth) {
-    try {
-      firebaseAuth.signOut();
-    } catch (e) {}
+    try { firebaseAuth.signOut(); } catch (e) {}
   }
   removeStoredUser();
-  window.location.href = 'login.html';
+  window.location.href = 'login.html?logout=true';
 }
 
-// Export functions globally
+// Export globally
 if (typeof window !== 'undefined') {
   window.registerCadet = registerCadet;
   window.loginCadet = loginCadet;
   window.signInWithGoogle = signInWithGoogle;
   window.signInWithFacebook = signInWithFacebook;
+  window.completeSocialProfile = completeSocialProfile;
   window.logoutCadet = logoutCadet;
   window.getStoredUser = getStoredUser;
-  window.isFirebaseConfigured = isFirebaseConfigured;
+  window.setStoredUser = setStoredUser;
+  window.saveCadetProfile = saveCadetProfile;
 }
