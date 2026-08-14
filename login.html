@@ -489,10 +489,12 @@
       return;
     }
 
-    // If already logged in with complete profile → show banner with link
+    // If already logged in with complete profile → AUTO REDIRECT to dashboard
+    // User will NEVER see login page again after first login!
     const user = getStoredUser();
     if (user && user.isLoggedIn && user.profileComplete) {
-      showAlert(`Signed in as <b>${user.name}</b>. <a href="${getReturnUrl()}" class="underline font-bold ml-1 text-[#F9D2BA]">Go to Dashboard &rarr;</a>`, true);
+      window.location.replace(getReturnUrl());
+      return;
     }
   });
 </script>
