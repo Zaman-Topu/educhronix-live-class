@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Video Lessons &mdash; Educhronix</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- FontAwesome 6 CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Custom Stylesheet -->
+<link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-[#5E3122] selection:text-[#F7EAE0]">
+
+<!-- ============ FLOATING HEADER ============ -->
+<header class="sticky top-2 z-50 px-3 sm:px-6 max-w-7xl mx-auto w-full">
+  <div class="glass-dark border border-[#F9D2BA]/25 rounded-2xl sm:rounded-full shadow-xl px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+    
+    <!-- Brand Logo & Back Button -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button id="backBtn" class="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#F9D2BA] bg-[#5E3122] hover:bg-[#79402D] px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition-all border border-[#F9D2BA]/30 shadow-xs active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+        <span class="hidden xs:inline">Back</span>
+      </button>
+
+      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group transition-transform hover:scale-[1.01] active:scale-[0.98]">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#1D4533] via-[#5E3122] to-[#1D4533] text-[#F9D2BA] border border-[#F9D2BA]/30 grid place-items-center font-display font-extrabold text-xl shadow-md">
+          <i class="fa-solid fa-circle-play text-sm sm:text-base"></i>
+        </div>
+        <div class="text-left">
+          <span class="font-display font-extrabold text-[#F7EAE0] text-base sm:text-xl leading-none block tracking-tight">Edu<span class="text-[#F9D2BA]">chronix</span></span>
+          <span class="text-[9px] sm:text-[10px] text-[#D8C4B6] font-bold uppercase tracking-wider block mt-0.5 hidden sm:block"><i class="fa-solid fa-shield-halved text-[9px] text-[#F9D2BA] mr-1"></i>Method Learning Portal</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Center Search Input -->
+    <div class="flex-1 max-w-md hidden md:block">
+      <div class="relative">
+        <input type="text" id="globalSearchInput" placeholder="Search subjects, chapters, or videos..." 
+          class="w-full bg-[#153326] text-[#F7EAE0] placeholder-[#D8C4B6]/60 text-xs font-semibold px-5 py-2.5 pl-10 rounded-full border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+        <i class="fa-solid fa-magnifying-glass text-[#D8C4B6] absolute left-4 top-3 text-xs"></i>
+      </div>
+    </div>
+
+    <!-- Right User Profile -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <a href="login.html" class="header-profile-link flex items-center gap-2 bg-[#153326] hover:bg-[#1D4533] border border-[#F9D2BA]/25 rounded-full py-1 px-2 sm:py-1.5 sm:px-3 shadow-xs transition-all cursor-pointer">
+        <div class="relative shrink-0">
+          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#5E3122] to-[#1D4533] text-[#F9D2BA] font-bold text-xs flex items-center justify-center border border-[#F9D2BA]/30">
+            <i class="fa-solid fa-user-graduate text-xs"></i>
+          </div>
+          <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#F9D2BA] border-2 border-[#0D2218] absolute -bottom-0.5 -right-0.5"></span>
+        </div>
+        <div class="text-left hidden lg:block pr-1">
+          <p class="text-xs font-bold text-[#F7EAE0] leading-none" id="headerCadetName">Student Cadet</p>
+          <p class="text-[10px] font-semibold text-[#F9D2BA] flex items-center gap-1 mt-0.5" id="headerCadetBatch"><i class="fa-solid fa-circle-check text-[8px]"></i> SSC 2027</p>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</header>
+
+<main class="flex-1 relative">
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 space-y-6 sm:space-y-8">
+    
+    <!-- Breadcrumbs -->
+    <div>
+      <nav id="breadcrumbsBar" class="inline-flex items-center gap-2 text-xs font-semibold text-[#D8C4B6] bg-[#153326] border border-[#F9D2BA]/20 rounded-full px-3 sm:px-4 py-1.5 sm:py-2">
+        <!-- Injected via nav-helper -->
+      </nav>
+    </div>
+
+    <!-- Section Header Card -->
+    <div class="glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h1 id="pageTitle" class="font-display font-extrabold text-xl sm:text-2xl text-[#F9D2BA] tracking-tight flex items-center gap-2">
+          <!-- Injected via JS -->
+        </h1>
+        <p id="pageSubtitle" class="text-xs text-[#D8C4B6] font-medium mt-1">Available Recorded Video Lessons</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-[#5E3122] text-[#F7EAE0] text-xs font-bold border border-[#F9D2BA]/30 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-play text-[10px] text-[#F9D2BA]"></i> Masterclass
+        </span>
+      </div>
+    </div>
+
+    <!-- Lectures Grid -->
+    <div id="lectureGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+      <!-- Injected via JS -->
+    </div>
+
+  </div>
+</main>
+
+<footer class="mt-auto border-t border-[#F9D2BA]/15 bg-[#0D2218] py-6 text-center text-xs text-[#D8C4B6]/70">
+  <div class="flex items-center justify-center gap-2 font-display font-bold text-[#F7EAE0] mb-1">
+    <i class="fa-solid fa-circle-play text-[#F9D2BA]"></i> Educhronix
+  </div>
+  <p>&copy; 2026 Educhronix &bull; Open source by Zaman Topu (Bugmohol) ❤️</p>
+</footer>
+
+<!-- Scripts -->
+<script src="./js/data.js"></script>
+<script src="./js/nav-helper.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { courseId, batchId, subjectId, chapterId } = getUrlParams();
+    const course = getCourse(courseId);
+    if (!course) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const batch = course.batches ? getBatch(course, batchId) : null;
+    const subject = getSubject(course, batch, subjectId);
+    const chapter = getChapter(subject, chapterId);
+
+    if (!subject || !chapter) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    let backUrl = '';
+    let breadcrumbs = [
+      { label: '<i class="fa-solid fa-house text-[10px] mr-1"></i> Dashboard', url: 'index.html' }
+    ];
+
+    if (batch) {
+      backUrl = `chapters.html?course=${encodeURIComponent(course.id)}&batch=${encodeURIComponent(batch.id)}&subject=${encodeURIComponent(subject.id)}`;
+      breadcrumbs.push({ label: course.title, url: `batches.html?course=${encodeURIComponent(course.id)}` });
+      breadcrumbs.push({ label: batch.title, url: `subjects.html?course=${encodeURIComponent(course.id)}&batch=${encodeURIComponent(batch.id)}` });
+      breadcrumbs.push({ label: subject.title, url: backUrl });
+      breadcrumbs.push({ label: chapter.title, url: `lectures.html?course=${encodeURIComponent(course.id)}&batch=${encodeURIComponent(batch.id)}&subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}` });
+    } else {
+      backUrl = `chapters.html?course=${encodeURIComponent(course.id)}&subject=${encodeURIComponent(subject.id)}`;
+      breadcrumbs.push({ label: course.title, url: `subjects.html?course=${encodeURIComponent(course.id)}` });
+      breadcrumbs.push({ label: subject.title, url: backUrl });
+      breadcrumbs.push({ label: chapter.title, url: `lectures.html?course=${encodeURIComponent(course.id)}&subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}` });
+    }
+
+    // Set page header & breadcrumbs
+    initPageHeader(breadcrumbs, backUrl);
+
+    document.getElementById('pageTitle').innerHTML = chapter.title;
+    document.getElementById('pageSubtitle').textContent = `${chapter.lectures ? chapter.lectures.length : 0} video lessons available`;
+
+    const grid = document.getElementById('lectureGrid');
+    if (!grid || !chapter.lectures || chapter.lectures.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-full glass-card rounded-3xl p-12 text-center text-[#D8C4B6]">
+          <i class="fa-solid fa-film text-4xl text-[#F9D2BA] mb-3 opacity-60"></i>
+          <h3 class="font-display font-bold text-lg text-[#F7EAE0]">No lectures available</h3>
+          <p class="text-xs mt-1">Video lessons for this chapter will be uploaded soon.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = chapter.lectures.map(lecture => {
+      let posterImg = lecture.poster || chapter.poster || subject.poster || (batch && batch.poster) || course.poster || './images/rm_poster.jpg';
+      if ((!lecture.poster || lecture.poster.includes('default/mqdefault')) && lecture.src && (lecture.src.includes('youtube.com') || lecture.src.includes('youtu.be'))) {
+        const ytId = extractYouTubeId(lecture.src);
+        if (ytId) posterImg = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      }
+
+      const batchParam = batch ? `&batch=${encodeURIComponent(batch.id)}` : '';
+      const playerUrl = `player.html?course=${encodeURIComponent(course.id)}${batchParam}&subject=${encodeURIComponent(subject.id)}&chapter=${encodeURIComponent(chapter.id)}&lecture=${encodeURIComponent(lecture.id)}`;
+
+      return `
+        <div class="glass-card rounded-3xl overflow-hidden flex flex-col group">
+          <div class="relative aspect-[16/9] w-full bg-[#0D2218] overflow-hidden">
+            <img src="${posterImg}" alt="${lecture.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D2218] via-transparent to-transparent opacity-60"></div>
+            <div class="absolute top-3 left-3 bg-[#5E3122] text-[#F7EAE0] text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-[#F9D2BA]/30">
+              <i class="fa-solid fa-film text-[10px] text-[#F9D2BA]"></i>
+              <span>VIDEO</span>
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-display font-extrabold text-base text-[#F7EAE0] leading-snug mb-2 group-hover:text-[#F9D2BA] transition-colors">${lecture.title}</h3>
+              <p class="text-xs font-semibold text-[#D8C4B6] flex items-center gap-1.5">
+                <i class="fa-solid fa-user-tie text-[#F9D2BA] text-xs"></i>
+                <span>Instructor: ${course.instructor || 'Faculty Specialist'}</span>
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+                <span class="text-[10px] font-bold text-[#F9D2BA] bg-[#153326] border border-[#F9D2BA]/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <i class="fa-solid fa-file-pdf text-[9px]"></i> Sheet
+                </span>
+                <span class="text-[10px] font-bold text-[#F7EAE0] bg-[#5E3122] border border-[#F9D2BA]/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <i class="fa-solid fa-pen-nib text-[9px]"></i> Practice
+                </span>
+                <span class="text-[10px] font-bold text-[#F9D2BA] bg-[#1D4533] border border-[#F9D2BA]/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <i class="fa-solid fa-circle-check text-[9px]"></i> Solutions
+                </span>
+              </div>
+
+              <a href="${playerUrl}" class="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-[#5E3122] hover:bg-[#79402D] text-[#F7EAE0] text-xs font-bold border border-[#F9D2BA]/30 shadow-md transition-all active:scale-[0.98] cursor-pointer">
+                <i class="fa-solid fa-circle-play text-sm text-[#F9D2BA]"></i>
+                <span>Watch Video Lesson</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+</script>
+
+</body>
+</html>

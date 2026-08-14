@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Cadet Authentication Portal &mdash; Educhronix</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- FontAwesome 6 CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Optional Firebase App & Auth SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<!-- Custom Stylesheet -->
+<link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-[#5E3122] selection:text-[#F7EAE0] bg-[#0D2218]">
+
+<!-- ============ FLOATING HEADER ============ -->
+<header class="sticky top-2 z-50 px-3 sm:px-6 max-w-7xl mx-auto w-full">
+  <div class="glass-dark border border-[#F9D2BA]/25 rounded-2xl sm:rounded-full shadow-xl px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+    
+    <!-- Brand Logo -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group transition-transform hover:scale-[1.01] active:scale-[0.98]">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#1D4533] via-[#5E3122] to-[#1D4533] text-[#F9D2BA] border border-[#F9D2BA]/30 grid place-items-center font-display font-extrabold text-xl shadow-md">
+          <i class="fa-solid fa-circle-play text-sm sm:text-base"></i>
+        </div>
+        <div class="text-left">
+          <span class="font-display font-extrabold text-[#F7EAE0] text-base sm:text-xl leading-none block tracking-tight">Edu<span class="text-[#F9D2BA]">chronix</span></span>
+          <span class="text-[9px] sm:text-[10px] text-[#D8C4B6] font-bold uppercase tracking-wider block mt-0.5 hidden sm:block"><i class="fa-solid fa-shield-halved text-[9px] text-[#F9D2BA] mr-1"></i>Method Learning Portal</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Right Quick Badge -->
+    <div class="flex items-center gap-2">
+      <span class="px-3 py-1 rounded-full bg-[#153326] text-[#F9D2BA] text-xs font-bold border border-[#F9D2BA]/25 flex items-center gap-1.5 shadow-xs">
+        <i class="fa-solid fa-shield-check text-[10px]"></i> Secure Gateway
+      </span>
+    </div>
+
+  </div>
+</header>
+
+<!-- ============ MAIN AUTH CONTAINER ============ -->
+<main class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12 relative">
+  
+  <div class="w-full max-w-lg relative z-10">
+    
+    <!-- Auth Card -->
+    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-[#F9D2BA]/25 shadow-2xl space-y-6">
+      
+      <!-- Top Title & Badge -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#153326] border border-[#F9D2BA]/30 text-[#F9D2BA] text-xs font-bold shadow-xs">
+          <i class="fa-solid fa-user-graduate text-[10px]"></i> Student Cadet Portal
+        </div>
+        <h1 id="authHeading" class="font-display font-extrabold text-2xl sm:text-3xl text-[#F7EAE0] tracking-tight">
+          Welcome to Educhronix
+        </h1>
+        <p id="authSubheading" class="text-xs text-[#D8C4B6] font-medium">
+          Sign in or create your cadet profile to access recorded classes
+        </p>
+      </div>
+
+      <!-- Tab Switcher (Login vs Sign Up) -->
+      <div class="flex items-center p-1 bg-[#0D2218] rounded-2xl border border-[#F9D2BA]/20">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all bg-[#5E3122] text-[#F7EAE0] shadow-sm border border-[#F9D2BA]/30 flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-arrow-right-to-bracket text-xs text-[#F9D2BA]"></i>
+          <span>Sign In (লগইন)</span>
+        </button>
+        <button type="button" id="tabSignupBtn" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all text-[#D8C4B6] hover:text-[#F7EAE0] flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-user-plus text-xs text-[#F9D2BA]"></i>
+          <span>Create Account (নতুন রেজিস্ট্রেশন)</span>
+        </button>
+      </div>
+
+      <!-- Alert Notification Banner -->
+      <div id="alertBox" class="hidden p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+        <i id="alertIcon" class="text-sm"></i>
+        <span id="alertMsg"></span>
+      </div>
+
+      <!-- ================= 1. LOGIN FORM ================= -->
+      <form id="loginForm" class="space-y-4">
+        
+        <!-- Username / Identifier -->
+        <div class="space-y-1.5">
+          <label for="loginIdentifier" class="block text-xs font-bold text-[#F7EAE0] flex items-center justify-between">
+            <span>Username / Cadet ID / Email</span>
+            <span class="text-[10px] text-[#F9D2BA]">Required</span>
+          </label>
+          <div class="relative">
+            <input type="text" id="loginIdentifier" required placeholder="e.g. Topu or cadet_topu"
+              class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+            <i class="fa-solid fa-user-graduate text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-bold text-[#F7EAE0] flex items-center justify-between">
+            <span>Passcode / Security PIN</span>
+            <span class="text-[10px] text-[#D8C4B6]/60">Default: 123456</span>
+          </label>
+          <div class="relative">
+            <input type="password" id="loginPassword" value="123456" placeholder="Enter student passcode"
+              class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 pr-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+            <i class="fa-solid fa-lock text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')" class="absolute right-3.5 top-3 text-[#D8C4B6] hover:text-[#F9D2BA] text-xs transition-colors cursor-pointer">
+              <i class="fa-solid fa-eye" id="loginEyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-full bg-[#5E3122] hover:bg-[#79402D] text-[#F7EAE0] text-xs font-extrabold border border-[#F9D2BA]/30 shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer mt-2">
+          <i class="fa-solid fa-arrow-right-to-bracket text-[#F9D2BA]"></i>
+          <span>Sign In to Cadet Portal</span>
+        </button>
+
+      </form>
+
+      <!-- ================= 2. SIGN UP FORM ================= -->
+      <form id="signupForm" class="space-y-4 hidden">
+        
+        <!-- Full Name -->
+        <div class="space-y-1.5">
+          <label for="signupFullName" class="block text-xs font-bold text-[#F7EAE0] flex items-center justify-between">
+            <span>Full Name (পুরো নাম)</span>
+            <span class="text-[10px] text-[#F9D2BA]">Required</span>
+          </label>
+          <div class="relative">
+            <input type="text" id="signupFullName" required placeholder="e.g. Zaman Topu"
+              class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+            <i class="fa-solid fa-id-card text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Username & School (Grid) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          
+          <!-- Username -->
+          <div class="space-y-1.5">
+            <label for="signupUsername" class="block text-xs font-bold text-[#F7EAE0]">
+              Username (ইউজারনেম)
+            </label>
+            <div class="relative">
+              <input type="text" id="signupUsername" required placeholder="cadet_topu"
+                class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+              <i class="fa-solid fa-at text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+            </div>
+          </div>
+
+          <!-- School Name -->
+          <div class="space-y-1.5">
+            <label for="signupSchool" class="block text-xs font-bold text-[#F7EAE0]">
+              School / College (স্কুল)
+            </label>
+            <div class="relative">
+              <input type="text" id="signupSchool" required placeholder="e.g. Ideal School & College"
+                class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+              <i class="fa-solid fa-school text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+          <label for="signupPassword" class="block text-xs font-bold text-[#F7EAE0] flex items-center justify-between">
+            <span>Create Password / Security PIN</span>
+            <span class="text-[10px] text-[#F9D2BA]">Min 6 chars</span>
+          </label>
+          <div class="relative">
+            <input type="password" id="signupPassword" required placeholder="Choose a passcode"
+              class="w-full bg-[#0D2218] text-[#F7EAE0] placeholder-[#D8C4B6]/50 text-xs font-semibold px-4 py-3 pl-10 pr-10 rounded-2xl border border-[#F9D2BA]/25 focus:border-[#F9D2BA] focus:ring-1 focus:ring-[#F9D2BA] outline-none transition-all" />
+            <i class="fa-solid fa-lock text-[#D8C4B6] absolute left-3.5 top-3.5 text-xs"></i>
+            <button type="button" onclick="togglePasswordVisibility('signupPassword', 'signupEyeIcon')" class="absolute right-3.5 top-3 text-[#D8C4B6] hover:text-[#F9D2BA] text-xs transition-colors cursor-pointer">
+              <i class="fa-solid fa-eye" id="signupEyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="signupSubmitBtn" class="w-full py-3.5 rounded-full bg-[#1D4533] hover:bg-[#285f46] text-[#F7EAE0] text-xs font-extrabold border border-[#F9D2BA]/30 shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer mt-2">
+          <i class="fa-solid fa-user-plus text-[#F9D2BA]"></i>
+          <span>Create Cadet Account & Enter</span>
+        </button>
+
+      </form>
+
+      <!-- ================= 3. SOCIAL SIGN IN (GOOGLE & FACEBOOK) ================= -->
+      <div class="space-y-3 pt-2">
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-[#F9D2BA]/15"></div>
+          <span class="flex-shrink mx-3 text-[11px] font-bold text-[#D8C4B6]/70 uppercase tracking-wider">Or continue with</span>
+          <div class="flex-grow border-t border-[#F9D2BA]/15"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          
+          <!-- Google Sign In Button -->
+          <button type="button" onclick="handleSocialAuth('google')" class="w-full py-2.5 px-4 rounded-2xl bg-[#153326] hover:bg-[#1D4533] border border-[#F9D2BA]/20 text-[#F7EAE0] text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98]">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+
+          <!-- Facebook Sign In Button -->
+          <button type="button" onclick="handleSocialAuth('facebook')" class="w-full py-2.5 px-4 rounded-2xl bg-[#153326] hover:bg-[#1D4533] border border-[#F9D2BA]/20 text-[#F7EAE0] text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98]">
+            <i class="fa-brands fa-facebook text-[#1877F2] text-base shrink-0"></i>
+            <span>Facebook</span>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Quick 1-Click Demo Profiles -->
+      <div class="pt-3 border-t border-[#F9D2BA]/15 space-y-2">
+        <p class="text-[11px] text-center text-[#D8C4B6]/80 font-semibold">Or instant entry with demo cadet profiles:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fastCadetLogin('Zaman Topu', 'cadet_topu', 'Dhaka College')" class="px-3 py-2 rounded-xl bg-[#153326] hover:bg-[#1D4533] border border-[#F9D2BA]/20 text-[11px] font-bold text-[#F9D2BA] transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-user-check text-[10px]"></i> Topu (Cadet)
+          </button>
+          <button type="button" onclick="fastCadetLogin('Guest Cadet', 'guest_cadet', 'Cadet Academy')" class="px-3 py-2 rounded-xl bg-[#153326] hover:bg-[#1D4533] border border-[#F9D2BA]/20 text-[11px] font-bold text-[#F7EAE0] transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-bolt text-[10px] text-[#F9D2BA]"></i> Guest Student
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="mt-auto border-t border-[#F9D2BA]/15 bg-[#0D2218] py-6 text-center text-xs text-[#D8C4B6]/70">
+  <div class="flex items-center justify-center gap-2 font-display font-bold text-[#F7EAE0] mb-1">
+    <i class="fa-solid fa-circle-play text-[#F9D2BA]"></i> Educhronix
+  </div>
+  <p>&copy; 2026 Educhronix &bull; Open source by Zaman Topu (Bugmohol) ❤️</p>
+</footer>
+
+<!-- Firebase & Auth Scripts -->
+<script src="./js/firebase-config.js"></script>
+<script>
+  // Tab Switcher
+  function switchAuthTab(tab) {
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabSignupBtn = document.getElementById('tabSignupBtn');
+    const heading = document.getElementById('authHeading');
+    const subheading = document.getElementById('authSubheading');
+
+    if (tab === 'signup') {
+      loginForm.classList.add('hidden');
+      signupForm.classList.remove('hidden');
+
+      tabSignupBtn.className = 'flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all bg-[#1D4533] text-[#F7EAE0] shadow-sm border border-[#F9D2BA]/30 flex items-center justify-center gap-2 cursor-pointer';
+      tabLoginBtn.className = 'flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all text-[#D8C4B6] hover:text-[#F7EAE0] flex items-center justify-center gap-2 cursor-pointer';
+
+      heading.textContent = 'Create Cadet Account';
+      subheading.textContent = 'Enter your full name, username, and school to register';
+    } else {
+      signupForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+
+      tabLoginBtn.className = 'flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all bg-[#5E3122] text-[#F7EAE0] shadow-sm border border-[#F9D2BA]/30 flex items-center justify-center gap-2 cursor-pointer';
+      tabSignupBtn.className = 'flex-1 py-2.5 rounded-xl text-xs font-extrabold transition-all text-[#D8C4B6] hover:text-[#F7EAE0] flex items-center justify-center gap-2 cursor-pointer';
+
+      heading.textContent = 'Welcome to Educhronix';
+      subheading.textContent = 'Sign in with your username or Cadet ID to continue';
+    }
+  }
+
+  // Toggle Password Eye
+  function togglePasswordVisibility(inputId, eyeId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(eyeId);
+    const isPassword = input.getAttribute('type') === 'password';
+    input.setAttribute('type', isPassword ? 'text' : 'password');
+    eye.className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  }
+
+  // Alert Box
+  const alertBox = document.getElementById('alertBox');
+  const alertIcon = document.getElementById('alertIcon');
+  const alertMsg = document.getElementById('alertMsg');
+
+  function showAlert(msg, isSuccess = false) {
+    alertBox.classList.remove('hidden');
+    if (isSuccess) {
+      alertBox.className = 'p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 bg-[#1D4533] border border-[#F9D2BA]/30 text-[#F9D2BA]';
+      alertIcon.className = 'fa-solid fa-circle-check text-[#F9D2BA]';
+    } else {
+      alertBox.className = 'p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 bg-[#5E3122] border border-[#F9D2BA]/30 text-[#F7EAE0]';
+      alertIcon.className = 'fa-solid fa-circle-exclamation text-[#F9D2BA]';
+    }
+    alertMsg.textContent = msg;
+  }
+
+  // Get return URL from query param
+  function getReturnUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('returnUrl') || 'index.html';
+  }
+
+  // Redirect handler
+  function redirectAfterAuth(user) {
+    showAlert(`Welcome, ${user.name}! Accessing portal...`, true);
+    setTimeout(() => {
+      window.location.href = getReturnUrl();
+    }, 700);
+  }
+
+  // Login Submit Handler
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const identifier = document.getElementById('loginIdentifier').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!identifier) {
+      showAlert('Please enter your Username or Cadet ID');
+      return;
+    }
+
+    const res = await loginCadet({ identifier, password });
+    if (res.success) {
+      redirectAfterAuth(res.user);
+    }
+  });
+
+  // Sign Up Submit Handler
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('signupFullName').value.trim();
+    const username = document.getElementById('signupUsername').value.trim();
+    const school = document.getElementById('signupSchool').value.trim();
+    const password = document.getElementById('signupPassword').value;
+
+    if (!name || !username || !school) {
+      showAlert('Please fill in your Name, Username, and School name');
+      return;
+    }
+
+    const res = await registerCadet({ name, username, school, password });
+    if (res.success) {
+      redirectAfterAuth(res.user);
+    }
+  });
+
+  // Social Auth Handlers
+  async function handleSocialAuth(provider) {
+    showAlert(`Connecting to ${provider === 'google' ? 'Google' : 'Facebook'}...`, true);
+    let res;
+    if (provider === 'google') {
+      res = await signInWithGoogle();
+    } else {
+      res = await signInWithFacebook();
+    }
+    if (res && res.success) {
+      redirectAfterAuth(res.user);
+    }
+  }
+
+  // Fast Demo Login
+  async function fastCadetLogin(name, username, school) {
+    const res = await registerCadet({ name, username, school, password: 'password123' });
+    if (res.success) {
+      redirectAfterAuth(res.user);
+    }
+  }
+
+  // Auto-redirect if already logged in, or handle logout
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const isExplicitLogout = params.get('logout') === 'true';
+
+    if (isExplicitLogout) {
+      if (typeof logoutCadet === 'function') logoutCadet();
+      showAlert('You have successfully signed out.', true);
+      return;
+    }
+
+    const user = getStoredUser();
+    if (user && user.isLoggedIn) {
+      // User is already logged in permanently! Skip login page and go to dashboard
+      window.location.replace(getReturnUrl());
+      return;
+    }
+
+    if (user && user.username) {
+      document.getElementById('loginIdentifier').value = user.username;
+    }
+  });
+</script>
+
+</body>
+</html>

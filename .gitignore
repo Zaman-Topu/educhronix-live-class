@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment & Temp
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+.vscode/
+.idea/

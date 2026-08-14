@@ -1,0 +1,81 @@
+/* ==========================================================================
+   EDUCHRONIX LMS &mdash; PERFORMANCE-OPTIMIZED STYLESHEET
+   Ultra-smooth 60FPS rendering on budget and low-end mobile/desktop devices.
+   Custom Palette: #1D4533 (Forest), #F7EAE0 (Cream), #F9D2BA (Peach), #5E3122 (Espresso)
+   ========================================================================== */
+
+:root {
+  --bg-dark: #0D2218;
+  --card-bg: #153326;
+  --color-cream: #F7EAE0;
+  --color-cream-muted: #D8C4B6;
+  --color-peach: #F9D2BA;
+  --color-brown: #5E3122;
+  --color-green: #1D4533;
+}
+
+html, body {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Anek Bangla', system-ui, sans-serif;
+  background-color: #0D2218;
+  color: #F7EAE0;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: 'Hind Siliguri', 'Sora', sans-serif;
+  font-weight: 700;
+}
+
+/* ================= CUSTOM SCROLLBAR ================= */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0D2218;
+}
+::-webkit-scrollbar-thumb {
+  background: #5E3122;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F9D2BA;
+}
+
+/* ================= HARDWARE-ACCELERATED CARDS (LOW-END OPTIMIZED) ================= */
+.glass-dark {
+  background-color: #0D2218;
+  border-color: rgba(249, 210, 186, 0.25);
+}
+
+.glass-card {
+  background-color: #153326;
+  border: 1px solid rgba(249, 210, 186, 0.18);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  contain: content;
+}
+.glass-card:hover {
+  border-color: #F9D2BA;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+/* ================= HERO MESH GRADIENT ================= */
+.hero-mesh {
+  background: radial-gradient(at 0% 0%, #1D4533 0px, transparent 50%),
+              radial-gradient(at 100% 0%, #5E3122 0px, transparent 50%),
+              #0D2218;
+}
+
+/* ================= VIDEO PLAYER WRAPPER ================= */
+.player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
