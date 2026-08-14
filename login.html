@@ -388,7 +388,7 @@
     }
   }
 
-  // Auto-redirect if already logged in, or handle logout
+  // Check session on page load
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const isExplicitLogout = params.get('logout') === 'true';
@@ -401,13 +401,10 @@
 
     const user = getStoredUser();
     if (user && user.isLoggedIn) {
-      // User is already logged in permanently! Skip login page and go to dashboard
-      window.location.replace(getReturnUrl());
-      return;
-    }
-
-    if (user && user.username) {
-      document.getElementById('loginIdentifier').value = user.username;
+      showAlert(`Currently signed in as ${user.name || 'Cadet'}. <a href="index.html" class="underline font-bold ml-1 text-[#F9D2BA]">Go to Dashboard &rarr;</a>`, true);
+      if (user.username) {
+        document.getElementById('loginIdentifier').value = user.username;
+      }
     }
   });
 </script>
