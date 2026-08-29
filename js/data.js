@@ -869,6 +869,61 @@ const DATA = {
       ]
     },
 
+    // ── FAHAD'S TUTORIAL SECTION ──
+    {
+      id: "fahads_tutorial",
+      title: "Fahad's Tutorial",
+      badge: "SSC 27 FAHAD",
+      section: "SSC",
+      instructor: "FAHAD SIR & TEAM",
+      poster: "./images/ft_poster.jpg",
+      subjects: [
+        {
+          id: "bangla1_ft",
+          title: "বাংলা ১ম পত্র",
+          badge: "SSC 27",
+          subtitle: "Bangla 1st Paper (গদ্য ও কবিতা সমগ্র)",
+          posterText: "বাংলা ১ম পত্র FULL SYLLABUS",
+          poster: "./images/ft_poster.jpg",
+          chapters: [
+            {
+              id: "ft_goddo",
+              title: "গদ্য (Prose)",
+              posterText: "গদ্য LIVE & RECORDED CLASSES",
+              lectures: [
+                { id: "ft_g_1", title: "Class 01 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/s_hcGuPnFP8", slideUrl: "", poster: "https://img.youtube.com/vi/s_hcGuPnFP8/hqdefault.jpg" },
+                { id: "ft_g_2", title: "Class 02 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/3vZ1ofyC9XI", slideUrl: "", poster: "https://img.youtube.com/vi/3vZ1ofyC9XI/hqdefault.jpg" },
+                { id: "ft_g_3", title: "Class 03 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/4OrjpPICR4g", slideUrl: "", poster: "https://img.youtube.com/vi/4OrjpPICR4g/hqdefault.jpg" },
+                { id: "ft_g_4", title: "Class 04 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/y83WFTl188o", slideUrl: "", poster: "https://img.youtube.com/vi/y83WFTl188o/hqdefault.jpg" },
+                { id: "ft_g_5", title: "Class 05 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/Cs3gyZOw3vA", slideUrl: "", poster: "https://img.youtube.com/vi/Cs3gyZOw3vA/hqdefault.jpg" },
+                { id: "ft_g_6", title: "Class 06 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/IQomVzbAB4k", slideUrl: "", poster: "https://img.youtube.com/vi/IQomVzbAB4k/hqdefault.jpg" },
+                { id: "ft_g_7", title: "Class 07 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/8gB35qTAONU", slideUrl: "", poster: "https://img.youtube.com/vi/8gB35qTAONU/hqdefault.jpg" },
+                { id: "ft_g_8", title: "Class 08 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/dsRfTUJPfdw", slideUrl: "", poster: "https://img.youtube.com/vi/dsRfTUJPfdw/hqdefault.jpg" },
+                { id: "ft_g_9", title: "Class 09 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/Q1M_Kr97wOo", slideUrl: "", poster: "https://img.youtube.com/vi/Q1M_Kr97wOo/hqdefault.jpg" },
+                { id: "ft_g_10", title: "Class 10 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/KjjA79UCeM4", slideUrl: "", poster: "https://img.youtube.com/vi/KjjA79UCeM4/hqdefault.jpg" },
+                { id: "ft_g_11", title: "Class 11 || গদ্য", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/FMUe3y-HGnY", slideUrl: "", poster: "https://img.youtube.com/vi/FMUe3y-HGnY/hqdefault.jpg" }
+              ]
+            },
+            {
+              id: "ft_kobita",
+              title: "কবিতা (Poem)",
+              posterText: "কবিতা LIVE & RECORDED CLASSES",
+              lectures: [
+                { id: "ft_k_1", title: "Class 01 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/NQKzdeJ2vpk", slideUrl: "", poster: "https://img.youtube.com/vi/NQKzdeJ2vpk/hqdefault.jpg" },
+                { id: "ft_k_2", title: "Class 02 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/JILTJ0kBzno", slideUrl: "", poster: "https://img.youtube.com/vi/JILTJ0kBzno/hqdefault.jpg" },
+                { id: "ft_k_3", title: "Class 03 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/EbiQXVt4CLI", slideUrl: "", poster: "https://img.youtube.com/vi/EbiQXVt4CLI/hqdefault.jpg" },
+                { id: "ft_k_4", title: "Class 04 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/eNs_vnQudj8", slideUrl: "", poster: "https://img.youtube.com/vi/eNs_vnQudj8/hqdefault.jpg" },
+                { id: "ft_k_5", title: "Class 05 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/3hq1SPOel10", slideUrl: "", poster: "https://img.youtube.com/vi/3hq1SPOel10/hqdefault.jpg" },
+                { id: "ft_k_6", title: "Class 06 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/f8_iwFijFEc", slideUrl: "", poster: "https://img.youtube.com/vi/f8_iwFijFEc/hqdefault.jpg" },
+                { id: "ft_k_7", title: "Class 07 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/5_HvmtDR0Go", slideUrl: "", poster: "https://img.youtube.com/vi/5_HvmtDR0Go/hqdefault.jpg" },
+                { id: "ft_k_8", title: "Class 08 || কবিতা", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/1a9FbBg7xZI", slideUrl: "", poster: "https://img.youtube.com/vi/1a9FbBg7xZI/hqdefault.jpg" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
     // ── HSC SECTION ──
     {
       id: "hsc_coming_soon",
