@@ -920,6 +920,36 @@ const DATA = {
               ]
             }
           ]
+        },
+        {
+          id: "bangla2_ft",
+          title: "বাংলা ২য় পত্র",
+          badge: "SSC 27",
+          subtitle: "Bangla 2nd Paper (ব্যাকরণ ও নির্মিতি)",
+          posterText: "বাংলা ২য় পত্র FULL SYLLABUS",
+          poster: "./images/ft_poster.jpg",
+          chapters: [
+            {
+              id: "ft_b2_grammar",
+              title: "ব্যাকরণ ও নির্মিতি (Grammar & Composition)",
+              posterText: "বাংলা ২য় পত্র LIVE & RECORDED CLASSES",
+              lectures: [
+                { id: "ft_b2_1", title: "Class 01 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/WBMXkX_bf7s", slideUrl: "", poster: "https://img.youtube.com/vi/WBMXkX_bf7s/hqdefault.jpg" },
+                { id: "ft_b2_2", title: "Class 02 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/-hshUAJsW3E", slideUrl: "", poster: "https://img.youtube.com/vi/-hshUAJsW3E/hqdefault.jpg" },
+                { id: "ft_b2_3", title: "Class 03 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/i_SWf1fqKzI", slideUrl: "", poster: "https://img.youtube.com/vi/i_SWf1fqKzI/hqdefault.jpg" },
+                { id: "ft_b2_4", title: "Class 04 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/KYEd_clOr3w", slideUrl: "", poster: "https://img.youtube.com/vi/KYEd_clOr3w/hqdefault.jpg" },
+                { id: "ft_b2_5", title: "Class 05 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/tOqi5jHO-bM", slideUrl: "", poster: "https://img.youtube.com/vi/tOqi5jHO-bM/hqdefault.jpg" },
+                { id: "ft_b2_6", title: "Class 06 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/1DDarbS6tYQ", slideUrl: "", poster: "https://img.youtube.com/vi/1DDarbS6tYQ/hqdefault.jpg" },
+                { id: "ft_b2_7", title: "Class 07 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/iy_LvRa7CvQ", slideUrl: "", poster: "https://img.youtube.com/vi/iy_LvRa7CvQ/hqdefault.jpg" },
+                { id: "ft_b2_8", title: "Class 08 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/el5UkmPxRdw", slideUrl: "", poster: "https://img.youtube.com/vi/el5UkmPxRdw/hqdefault.jpg" },
+                { id: "ft_b2_9", title: "Class 09 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/EvcbGy9B1uI", slideUrl: "", poster: "https://img.youtube.com/vi/EvcbGy9B1uI/hqdefault.jpg" },
+                { id: "ft_b2_10", title: "Class 10 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/pjKwh7IqhvU", slideUrl: "", poster: "https://img.youtube.com/vi/pjKwh7IqhvU/hqdefault.jpg" },
+                { id: "ft_b2_11", title: "Class 11 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/QFFxZUKp42s", slideUrl: "", poster: "https://img.youtube.com/vi/QFFxZUKp42s/hqdefault.jpg" },
+                { id: "ft_b2_12", title: "Class 12 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/uwY-W7keai4", slideUrl: "", poster: "https://img.youtube.com/vi/uwY-W7keai4/hqdefault.jpg" },
+                { id: "ft_b2_13", title: "Class 13 || বাংলা ২য় পত্র", duration: "Recorded", type: "youtube", src: "https://www.youtube.com/embed/zg9U5_eqCfA", slideUrl: "", poster: "https://img.youtube.com/vi/zg9U5_eqCfA/hqdefault.jpg" }
+              ]
+            }
+          ]
         }
       ]
     },
